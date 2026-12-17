@@ -1,26 +1,94 @@
-name: Build, push and update GitOps manifest
+
+name: Build, Push and Update GitOps Manifest
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/build-push-image.yaml"
+    tags:
+      - 'v*.*.*'
+
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (example: v1.0.0)'
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: vatan-kubernetes-release
+  cancel-in-progress: false
+
 jobs:
   build-publish-update:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    name: Build, Publish and Update GitOps
     runs-on: ubuntu-latest
+
     steps:
+      # ------------------------------------------------
+      # 1. Checkout source code
+      # ------------------------------------------------
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref }}
+          fetch-depth: 0
 
+      # ------------------------------------------------
+      # 2. Determine release version
+      # ------------------------------------------------
+      - name: Determine release version
+        id: version
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            VERSION="$INPUT_TAG"
+          else
+            VERSION="$GITHUB_REF_NAME"
+          fi
+
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release version: $VERSION"
+            exit 1
+          fi
+
+          IMAGE_TAG="${VERSION#v}"
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+
+          echo "Release version: $VERSION"
+          echo "Docker image tag: $IMAGE_TAG"
+
+      # ------------------------------------------------
+      # 3. Setup Docker Buildx
+      # ------------------------------------------------
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      # ------------------------------------------------
+      # 4. Docker Hub authentication
+      # ------------------------------------------------
+      - name: Verify Docker Hub credentials
+        shell: bash
+        env:
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$DOCKER_USER" || {
+            echo "DOCKERHUB_USERNAME is missing"
+            exit 1
+          }
+
+          test -n "$DOCKER_TOKEN" || {
+            echo "DOCKERHUB_TOKEN is missing"
+            exit 1
+          }
+
+          echo "Docker Hub credentials are configured."
 
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
@@ -28,39 +96,117 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Get short commit SHA
-        run: echo "IMAGE_TAG=sha-$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
-
-      - name: Build and push image
+      # ------------------------------------------------
+      # 5. Build and push Docker image
+      # ------------------------------------------------
+      - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: ./app
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/kubernetes-bootcamp:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/kubernetes-bootcamp:${{ env.IMAGE_TAG }}
-          labels: |
-            org.opencontainers.image.source=${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
 
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/kubernetes-bootcamp:${{ steps.version.outputs.image_tag }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/kubernetes-bootcamp:latest
+
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # ------------------------------------------------
+      # 6. Install Jinja2
+      # ------------------------------------------------
       - name: Install Jinja2
         run: pip install jinja2-cli
 
+      # ------------------------------------------------
+      # 7. Render Kubernetes deployment manifest
+      # ------------------------------------------------
       - name: Render Kubernetes deployment
         env:
           IMAGE_REPOSITORY: ${{ secrets.DOCKERHUB_USERNAME }}/kubernetes-bootcamp
-          IMAGE_TAG: ${{ env.IMAGE_TAG }}
+          IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
         run: |
           jinja2 app/tmpl/deploy.j2 \
             -D image_repository="$IMAGE_REPOSITORY" \
-            -D image_deploy_tag="$IMAGE_TAG" > app/deploy/deploy.yaml
+            -D image_deploy_tag="$IMAGE_TAG" \
+            > app/deploy/deploy.yaml
 
-      - name: Commit GitOps manifest
+      # ------------------------------------------------
+      # 8. Validate generated manifest
+      # ------------------------------------------------
+      - name: Validate deployment manifest
         run: |
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          pip install pyyaml
+
+          python - <<'PY'
+          import yaml
+
+          path = "app/deploy/deploy.yaml"
+
+          with open(path) as f:
+              documents = list(yaml.safe_load_all(f))
+
+          assert documents, "Manifest is empty"
+
+          deployment = next(
+              (doc for doc in documents
+               if doc and doc.get("kind") == "Deployment"),
+              None
+          )
+
+          assert deployment is not None, "Deployment not found"
+
+          image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+
+          assert image, "Container image is missing"
+          assert "YOUR_DOCKERHUB_USERNAME" not in image
+
+          print("Manifest validation successful.")
+          print("Image:", image)
+          PY
+
+      # ------------------------------------------------
+      # 9. Commit updated GitOps manifest to main
+      # ------------------------------------------------
+      - name: Commit GitOps manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
+        run: |
+          git fetch origin main
+          git switch -C main origin/main
+
+          git config user.email \
+            "github-actions[bot]@users.noreply.github.com"
+
           git config user.name "github-actions[bot]"
+
           git add app/deploy/deploy.yaml
+
           if ! git diff --cached --quiet; then
-            git commit -m "[skip ci] Update image to ${IMAGE_TAG}"
-            git push
+            git commit -m "chore(gitops): deploy ${VERSION} [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No manifest changes detected."
           fi
+
+      # ------------------------------------------------
+      # 10. Release summary
+      # ------------------------------------------------
+      - name: Deployment summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          echo "## Vatan Kubernetes Bootcamp Release" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Docker image: $DOCKER_USER/kubernetes-bootcamp:$IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "- GitOps manifest: app/deploy/deploy.yaml" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Deployment target: Argo CD / K3s" >> "$GITHUB_STEP_SUMMARY"
