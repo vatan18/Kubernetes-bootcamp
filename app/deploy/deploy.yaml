@@ -1,25 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: vatan-daily-tracker
-  namespace: default
+  name: vatan-tracker
+  namespace: vatan-poc
   labels:
-    app.kubernetes.io/name: vatan-daily-tracker
-    app.kubernetes.io/part-of: vatan-kubernetes-bootcamp
+    app: vatan-tracker
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: vatan-daily-tracker
+      app: vatan-tracker
   template:
     metadata:
       labels:
-        app: vatan-daily-tracker
+        app: vatan-tracker
     spec:
       containers:
         - name: web
-          image: YOUR_DOCKERHUB_USERNAME/kubernetes-bootcamp:latest
-          imagePullPolicy: IfNotPresent
+          image: dockervatan/kubernetes-bootcamp:1.0.1
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
@@ -27,15 +26,15 @@ spec:
             - name: DB_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: my-postgresql-credentials
+                  name: postgres-credentials
                   key: username
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: my-postgresql-credentials
+                  name: postgres-credentials
                   key: password
             - name: DB_HOST
-              value: my-postgresql-rw.default.svc.cluster.local
+              value: postgres.vatan-poc.svc.cluster.local
             - name: DB_PORT
               value: "5432"
             - name: DB_NAME
@@ -49,14 +48,10 @@ spec:
             httpGet:
               path: /health
               port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /health
               port: http
-            initialDelaySeconds: 25
-            periodSeconds: 20
           resources:
             requests:
               cpu: 100m
@@ -68,52 +63,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: vatan-daily-tracker
-  namespace: default
+  name: vatan-tracker
+  namespace: vatan-poc
 spec:
   selector:
-    app: vatan-daily-tracker
+    app: vatan-tracker
   ports:
     - name: http
-      port: 80
+      port: 8080
       targetPort: http
----
-apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: letsencrypt-production
-spec:
-  acme:
-    email: YOUR_EMAIL@example.com
-    server: https://acme-v02.api.letsencrypt.org/directory
-    privateKeySecretRef:
-      name: letsencrypt-production-account-key
-    solvers:
-      - http01:
-          ingress:
-            class: traefik
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: vatan-daily-tracker
-  namespace: default
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-production
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: k8sbootcamp.vatan18.in
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: vatan-daily-tracker
-                port:
-                  number: 80
-  tls:
-    - hosts:
-        - k8sbootcamp.vatan18.in
-      secretName: vatan-daily-tracker-tls
+  type: ClusterIP
