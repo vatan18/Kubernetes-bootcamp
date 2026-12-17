@@ -5,10 +5,11 @@ See THIRD_PARTY_NOTICES.md for upstream attribution and licensing notes.
 """
 from datetime import date, time
 import os
+from pathlib import Path
 
 import psycopg2
 from psycopg2 import Error
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for, send_from_directory
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-in-production")
@@ -46,7 +47,55 @@ def ensure_schema(connection):
     connection.commit()
 
 
+RESOURCE_ROOT = Path(__file__).parent / "resources"
+RESOURCE_CATEGORIES = {
+    "kubernetes-internals": {
+        "title": "Kubernetes Internals Deep Dive",
+        "description": "Understand the architecture and inner workings of Kubernetes.",
+        "icon": "◈",
+    },
+    "gitops-project": {
+        "title": "GitOps Project — K3s + Argo CD + Cloudflare Tunnel + GitHub Actions",
+        "description": "Follow the complete zero-cost local GitOps deployment project.",
+        "icon": "⌘",
+    },
+    "cks": {
+        "title": "Certified Kubernetes Security Specialist (CKS)",
+        "description": "Prepare with security concepts, hands-on labs and exam practice.",
+        "icon": "盾",
+    },
+}
+
+
+def list_resources():
+    result = []
+    allowed = {".pdf", ".doc", ".docx", ".md", ".txt", ".ppt", ".pptx", ".xlsx", ".zip"}
+    for slug, info in RESOURCE_CATEGORIES.items():
+        folder = RESOURCE_ROOT / slug
+        files = []
+        if folder.exists():
+            for item in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
+                if item.is_file() and item.suffix.lower() in allowed and not item.name.startswith("."):
+                    files.append({"name": item.name, "url": url_for("download_resource", category=slug, filename=item.name),
+                                  "size": f"{max(1, item.stat().st_size // 1024)} KB"})
+        result.append({"slug": slug, **info, "files": files, "count": len(files)})
+    return result
+
+
 @app.route("/", methods=["GET"])
+def bootcamp():
+    return render_template("bootcamp.html", categories=list_resources())
+
+
+@app.route("/resources/<category>/<path:filename>", methods=["GET"])
+def download_resource(category, filename):
+    if category not in RESOURCE_CATEGORIES:
+        abort(404)
+    folder = RESOURCE_ROOT / category
+    return send_from_directory(folder, filename, as_attachment=True)
+
+
+@app.route("/tracker", methods=["GET"])
 def index():
     connection = create_connection()
     if not connection:
