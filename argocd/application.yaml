@@ -7,7 +7,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY.git
+    repoURL: https://github.com/vatan18/kubernetes-bootcamp.git
     targetRevision: main
     path: app/deploy
   destination:
