@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <meta name="description" content="A focused daily goals and reminders tracker built for the Kubernetes Bootcamp.">
+  <title>Vatan Daily Tracker · Kubernetes Bootcamp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:rgba(160,180,220,.13);--muted:#91a0bb;--text:#f4f7ff;--cyan:#62e6d2;--blue:#8b9cff;--pink:#ff8fba}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(75,105,210,.2),transparent 38%),radial-gradient(ellipse at 90% 15%,rgba(40,190,170,.12),transparent 30%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+    .shell{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:34px 0 28px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:54px}
+    .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#657dff,#4de0ca);color:#091225;font-size:21px;font-weight:900;box-shadow:0 8px 28px #4e8dff38}
+    .brand-name{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.4px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1.4px;text-transform:uppercase}
+    .date-pill{border:1px solid var(--line);background:#ffffff08;color:#c5d0e6;padding:10px 14px;border-radius:999px;font-size:13px}
+    .hero{margin-bottom:34px}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 14px var(--cyan)}
+    h1{font-family:Manrope,sans-serif;font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-2.5px;margin:15px 0 12px}.gradient{background:linear-gradient(100deg,#fff 5%,#a7b6ff 50%,#69e7d2 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{color:var(--muted);font-size:16px;max-width:620px;line-height:1.7;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0}.stat{padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#18233a,#11192b)}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font:800 27px Manrope,sans-serif;margin-top:8px}.stat-value small{font:500 12px 'DM Sans';color:var(--muted)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px;align-items:start}.panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(150deg,rgba(24,35,58,.96),rgba(15,23,40,.96));padding:24px;box-shadow:0 18px 50px #0002}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.panel h2{font:750 19px Manrope,sans-serif;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.count{font-size:12px;color:var(--cyan);background:#62e6d212;border:1px solid #62e6d22b;padding:6px 10px;border-radius:999px}
+    .goal-list{display:grid;gap:10px}.goal{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--line);border-radius:15px;background:#ffffff05;transition:.2s}.goal:hover{background:#ffffff0a;border-color:#91a0bb44}.check{width:23px;height:23px;flex:none;border:1.5px solid #647391;border-radius:8px;background:transparent;color:#081522;display:grid;place-items:center;cursor:pointer}.goal.done .check{background:var(--cyan);border-color:var(--cyan)}.goal-main{min-width:0;flex:1}.goal-title{font-weight:600;overflow-wrap:anywhere}.goal.done .goal-title{text-decoration:line-through;color:#7f8ba3}.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px;color:var(--muted);font-size:11px}.tag{display:inline-flex;align-items:center;gap:5px}.remove{border:0;background:transparent;color:#8190aa;cursor:pointer;font-size:18px;padding:5px 8px;border-radius:8px}.remove:hover{color:var(--pink);background:#ff8fba12}
+    .empty{text-align:center;padding:36px 15px;color:var(--muted);border:1px dashed #64739155;border-radius:15px}.empty-icon{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#dce5f8;margin-bottom:5px}
+    label{display:block;font-size:12px;font-weight:600;color:#c2cde1;margin:0 0 8px}.field{margin-bottom:15px}input{width:100%;padding:12px 13px;border:1px solid #7182a044;border-radius:11px;background:#0c1425;color:var(--text);font:14px 'DM Sans';outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e6d218}input::placeholder{color:#64718b}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .add-btn{width:100%;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(100deg,#758bff,#55ddc9);color:#091426;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 24px #5f9fff2b;transition:transform .2s}.add-btn:hover{transform:translateY(-2px)}
+    .tip{margin-top:18px;padding:13px;border-radius:12px;background:#8b9cff10;border:1px solid #8b9cff25;color:#aab8d5;font-size:12px;line-height:1.6}.flash{padding:11px 13px;border-radius:10px;margin-bottom:14px;font-size:13px}.flash.success{background:#62e6d212;color:var(--cyan)}.flash.error{background:#ff8fba12;color:#ff9abb}
+    footer{text-align:center;color:#71809a;font-size:12px;padding:32px 0 8px}footer strong{color:#b9c6e0;font-weight:600}.footer-line{width:42px;height:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));margin:0 auto 13px;border-radius:4px}
+    @media(max-width:760px){.shell{width:min(100% - 26px,600px);padding-top:22px}.topbar{margin-bottom:38px}.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:23px}.panel{padding:19px}h1{letter-spacing:-1.6px}}
+    @media(max-width:420px){.date-pill{font-size:11px;padding:8px 10px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">K</div><div><div class="brand-name">Kubernetes Bootcamp</div><div class="brand-sub">Learn · Build · Ship</div></div></div>
+    <div class="date-pill" id="today-label">Your daily focus</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow"><span class="dot"></span> Your personal productivity space</div>
+    <h1><span class="gradient">Vatan Daily Tracker</span></h1>
+    <p>Make progress visible. Capture your goals, set reminders, and keep your learning journey moving one focused day at a time.</p>
+  </section>
+
+  {% if db_error %}<div class="flash error">The tracker could not connect to its database. Check your PostgreSQL service and configuration, then refresh.</div>{% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+
+  {% set total = goals|length %}
+  {% set completed = completed_count %}
+  {% set pending = total - completed %}
+  <section class="stats" aria-label="Daily progress">
+    <div class="stat"><div class="stat-label">Total goals</div><div class="stat-value">{{ total }}</div></div>
+    <div class="stat"><div class="stat-label">Completed</div><div class="stat-value">{{ completed }} <small>/ {{ total }}</small></div></div>
+    <div class="stat"><div class="stat-label">Still to focus</div><div class="stat-value">{{ pending }}</div></div>
+  </section>
+
+  <section class="layout">
+    <div class="panel">
+      <div class="panel-head"><div><h2>Goals &amp; Reminders</h2><div class="sub">A little progress, consistently.</div></div><span class="count">{{ pending }} open</span></div>
+      {% if goals %}
+      <div class="goal-list">
+        {% for goal in goals %}
+        <article class="goal {{ 'done' if goal[2] else '' }}">
+          <form action="/toggle_goal" method="post"><input type="hidden" name="goal_id" value="{{ goal[0] }}"><button class="check" type="submit" aria-label="{{ 'Mark incomplete' if goal[2] else 'Mark complete' }}">{{ '✓' if goal[2] else '' }}</button></form>
+          <div class="goal-main"><div class="goal-title">{{ goal[1] }}</div><div class="meta">
+            {% if goal[3] %}<span class="tag">▦ {{ goal[3].strftime('%b %d, %Y') }}</span>{% endif %}
+            {% if goal[4] %}<span class="tag">◷ {{ goal[4].strftime('%I:%M %p') }}</span>{% endif %}
+            {% if not goal[3] and not goal[4] %}<span class="tag">◦ No reminder set</span>{% endif %}
+          </div></div>
+          <form action="/remove_goal" method="post" onsubmit="return confirm('Remove this goal?')"><input type="hidden" name="goal_id" value="{{ goal[0] }}"><button class="remove" type="submit" aria-label="Delete goal">×</button></form>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty"><div class="empty-icon">✦</div><strong>Your next win starts here.</strong>Add your first goal and make today count.</div>
+      {% endif %}
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head"><div><h2>Add a goal</h2><div class="sub">Plan your next small win.</div></div><span class="count">+ New</span></div>
+      <form action="/add_goal" method="post">
+        <div class="field"><label for="goal_name">What do you want to achieve?</label><input id="goal_name" type="text" name="goal_name" maxlength="255" placeholder="e.g. Practise Kubernetes networking" required></div>
+        <div class="two">
+          <div class="field"><label for="due_date">Target date</label><input id="due_date" type="date" name="due_date"></div>
+          <div class="field"><label for="reminder_time">Reminder time</label><input id="reminder_time" type="time" name="reminder_time"></div>
+        </div>
+        <button class="add-btn" type="submit">Add to my tracker <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="tip">💡 <strong>Daily intention:</strong> Choose one meaningful task, give it your attention, and celebrate the progress you make.</div>
+    </aside>
+  </section>
+  <footer><div class="footer-line"></div><strong>Created &amp; maintained by Vatan Vikas Singh</strong><br>Kubernetes Bootcamp · Learn with intention. Build with confidence.</footer>
+</main>
+<script>
+  const date = new Date();
+  document.getElementById('today-label').textContent = date.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+  const dateInput = document.getElementById('due_date');
+  dateInput.min = new Date().toISOString().slice(0, 10);
+</script>
+</body>
+</html>
