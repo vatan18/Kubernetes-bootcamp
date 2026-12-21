@@ -24,34 +24,6 @@ Each module includes a plain-language explanation, key ideas, a practical lab an
 - Downloadable DOCX guides discovered from `app/resources/`.
 - Existing Daily Tracker at `/tracker`.
 
-## Repository structure
-
-```text
-Kubernetes-bootcamp/
-├── .github/workflows/
-│   └── build-push-image.yaml
-├── app/
-│   ├── app.py
-│   ├── learning_content.py
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── templates/
-│   │   ├── bootcamp.html
-│   │   ├── learning_path.html
-│   │   └── index.html
-│   ├── static/
-│   │   ├── css/bootcamp.css
-│   │   └── js/bootcamp.js
-│   ├── resources/
-│   │   ├── kubernetes-internals/
-│   │   ├── gitops-project/
-│   │   └── cks/
-│   ├── deploy/
-│   └── tmpl/
-├── argocd/
-├── DOCUMENT_LIBRARY.md
-└── THIRD_PARTY_NOTICES.md
-```
 
 ## Local development
 
