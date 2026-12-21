@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: dockervatan/kubernetes-bootcamp:1.0.5
+          image: dockervatan/kubernetes-bootcamp:1.0.555
           imagePullPolicy: Always
           ports:
             - name: http
