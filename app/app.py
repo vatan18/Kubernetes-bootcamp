@@ -10,6 +10,7 @@ from pathlib import Path
 import psycopg2
 from psycopg2 import Error
 from flask import Flask, abort, flash, redirect, render_template, request, url_for, send_from_directory
+from learning_content import LEARNING_PATHS
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-in-production")
@@ -84,7 +85,16 @@ def list_resources():
 
 @app.route("/", methods=["GET"])
 def bootcamp():
-    return render_template("bootcamp.html", categories=list_resources())
+    return render_template("bootcamp.html", categories=list_resources(), paths=LEARNING_PATHS)
+
+
+@app.route("/learn/<slug>", methods=["GET"])
+def learning_path(slug):
+    path = LEARNING_PATHS.get(slug)
+    if not path:
+        abort(404)
+    category = next((item for item in list_resources() if item["slug"] == path["document_category"]), None)
+    return render_template("learning_path.html", path=path, slug=slug, category=category)
 
 
 @app.route("/resources/<category>/<path:filename>", methods=["GET"])

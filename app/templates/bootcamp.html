@@ -1,37 +1,100 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d1b">
-<meta name="description" content="Vatan18 Kubernetes bootcamp: Kubernetes internals, GitOps engineering and CKS Vatan Practice.">
-<title>Vatan18 | Kubernetes Engineering Bootcamp</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--panel2:#151f36;--line:#ffffff16;--muted:#9ba9c2;--text:#f4f7ff;--mint:#62e6d2;--violet:#9b8cff;--blue:#7da5ff;--shadow:0 24px 70px #0005}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% -5%,#6679ff35,transparent 34%),radial-gradient(ellipse at 92% 10%,#24cdb01d,transparent 29%),radial-gradient(ellipse at 50% 90%,#6551c018,transparent 35%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
-a{color:inherit}.shell{width:min(1180px,calc(100% - 40px));margin:auto;padding:25px 0 34px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 15px;border:1px solid var(--line);border-radius:18px;background:#0d1528b8;backdrop-filter:blur(16px);position:sticky;top:12px;z-index:5;box-shadow:0 10px 35px #0002}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 14px Manrope,sans-serif;letter-spacing:1.2px}.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#9a8cff,#50e0cb);color:#091426;font:800 22px Manrope;box-shadow:0 8px 24px #6d79ff44}.brand small{display:block;color:#8e9bb5;font:600 9px 'DM Sans';letter-spacing:2px;margin-top:3px}
-.nav{display:flex;align-items:center;gap:8px}.nav a{font-size:12px;text-decoration:none;padding:10px 15px;border:1px solid transparent;border-radius:999px;color:#c5cee0;transition:.2s}.nav a:hover{background:#ffffff0b;border-color:var(--line)}.nav a.active{background:linear-gradient(100deg,#8c80ff,#57dfcc);color:#081323;font-weight:800}
-.hero{padding:76px 0 48px;display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--mint);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 5px #62e6d21a;animation:blink 2s infinite}@keyframes blink{50%{box-shadow:0 0 0 9px #62e6d200}}
-h1{font:800 clamp(38px,5.7vw,68px)/1.04 Manrope,sans-serif;letter-spacing:-2.8px;margin:18px 0 17px}.gradient{background:linear-gradient(100deg,#fff 5%,#b5baff 48%,#62e6d2 92%);background-clip:text;color:transparent}.hero p{max-width:680px;color:var(--muted);font-size:15px;line-height:1.8;margin:0}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 17px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:800;border:1px solid var(--line);background:#ffffff08;transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #0003}.btn.primary{border:0;background:linear-gradient(100deg,#9284ff,#57dfcc);color:#081323}
-.hero-visual{min-height:285px;border:1px solid #ffffff20;border-radius:26px;padding:22px;background:linear-gradient(145deg,#1c2948dd,#111a2bdd);box-shadow:var(--shadow);position:relative;overflow:hidden}.hero-visual:before{content:'';position:absolute;width:230px;height:230px;border-radius:50%;background:#7d8cff25;filter:blur(30px);right:-60px;top:-75px}.visual-head{display:flex;justify-content:space-between;align-items:center;position:relative}.visual-label{font-size:10px;color:#aab8d2;letter-spacing:1.4px;text-transform:uppercase}.live-pill{font-size:10px;color:var(--mint);border:1px solid #62e6d244;background:#62e6d211;padding:6px 9px;border-radius:999px}.orbit{height:185px;display:grid;place-items:center;position:relative}.orbit-ring{position:absolute;width:166px;height:166px;border:1px solid #8e9bff42;border-radius:50%;animation:rotate 18s linear infinite}.orbit-ring:before,.orbit-ring:after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint)}.orbit-ring:before{top:22px;left:15px}.orbit-ring:after{bottom:15px;right:25px;background:var(--violet);box-shadow:0 0 18px var(--violet)}@keyframes rotate{to{transform:rotate(360deg)}}.orbit-core{width:84px;height:84px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#8d80ff,#55dfcb);color:#081323;font:800 29px Manrope;box-shadow:0 0 60px #7f8aff50;z-index:1}.visual-foot{display:flex;justify-content:space-between;color:#9eabc4;font-size:10px;position:relative}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:22px 0 18px}.section-head h2{font:800 23px Manrope,sans-serif;margin:8px 0 0;letter-spacing:-.7px}.section-head p{margin:0;color:var(--muted);font-size:12px}.library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.library-card{--accent:var(--mint);min-height:340px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:22px;background:linear-gradient(155deg,#17233b,#10182a 75%);box-shadow:0 16px 42px #0002;display:flex;flex-direction:column;transition:transform .25s,border-color .25s,box-shadow .25s}.library-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent),transparent 45%);box-shadow:0 24px 55px #0005}.library-card:after{content:'';position:absolute;width:170px;height:170px;border-radius:50%;right:-95px;top:-95px;background:var(--accent);opacity:.11;filter:blur(8px)}.library-card.gitops{--accent:var(--blue)}.library-card.cks{--accent:var(--violet)}.card-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}.card-icon{width:51px;height:51px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent),transparent 87%);border:1px solid color-mix(in srgb,var(--accent),transparent 72%);color:var(--accent);font-size:23px}.card-number{font:700 11px Manrope;color:#8391aa;letter-spacing:1.5px}.card-title{font:800 19px/1.35 Manrope;margin:22px 0 9px;position:relative;z-index:1}.card-desc{font-size:12px;line-height:1.75;color:var(--muted);margin:0 0 18px;position:relative;z-index:1}.topic-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}.topic-tags span{font-size:9px;color:#c4cee1;border:1px solid var(--line);border-radius:999px;padding:6px 8px;background:#ffffff05}.card-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:13px;position:relative;z-index:1}.count{font-size:10px;color:var(--accent);font-weight:700;margin-bottom:7px}.file{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;color:#e3eaff;text-decoration:none;font-size:11px;border-bottom:1px solid #ffffff0b;overflow-wrap:anywhere}.file:last-child{border:0}.file:hover{color:var(--accent)}.file span:last-child{color:#8e9bb4;white-space:nowrap;font-size:10px}.empty{font-size:11px;line-height:1.6;color:#8998b2;padding:7px 0}.folder-hint{margin-top:9px;font-size:9px;line-height:1.5;color:#8291ad;overflow-wrap:anywhere}.folder-hint code{color:#b6c4e0}
-.upload-note{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px 18px;border:1px solid #62e6d22b;background:#62e6d20a;border-radius:16px}.upload-note .note-icon{font-size:21px}.upload-note strong{display:block;font-size:12px;margin-bottom:3px}.upload-note p{font-size:11px;color:var(--muted);margin:0;line-height:1.6}
-.pipeline{margin-top:48px;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#141f35,#10182a);box-shadow:var(--shadow)}.pipeline-head{display:flex;justify-content:space-between;gap:15px;align-items:center}.pipeline h2{font:800 20px Manrope;margin:7px 0}.pipeline p{color:var(--muted);font-size:11px;line-height:1.6;margin:0}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:21px}.step{position:relative;text-align:center;padding:15px 8px;border-radius:14px;background:#ffffff06;border:1px solid var(--line);font-size:11px;color:#dce6fa;animation:glow 3.2s ease-in-out infinite}.step:nth-child(2){animation-delay:.45s}.step:nth-child(3){animation-delay:.9s}.step:nth-child(4){animation-delay:1.35s}.step:nth-child(5){animation-delay:1.8s}.step b{display:block;font-size:19px;color:var(--mint);margin-bottom:7px}@keyframes glow{0%,100%{border-color:var(--line);box-shadow:0 0 0 #62e6d200}50%{border-color:#62e6d255;box-shadow:0 0 22px #62e6d218}}.step small{display:block;color:#8e9bb5;font-size:9px;margin-top:4px}
-footer{text-align:center;color:#73819b;font-size:10px;padding:40px 0 8px}.copyright{margin-top:8px;color:#aab8d5}
-@media(max-width:900px){.hero{grid-template-columns:1fr .75fr;gap:20px}.library-grid{grid-template-columns:1fr 1fr}.library-card:last-child{grid-column:span 2;min-height:290px}}@media(max-width:650px){.shell{width:min(100% - 26px,520px);padding-top:13px}.topbar{position:static;align-items:flex-start;flex-direction:column}.nav{width:100%}.nav a{flex:1;text-align:center;padding:9px 7px}.hero{grid-template-columns:1fr;padding:54px 0 30px}.hero-visual{min-height:245px}.section-head{align-items:flex-start;flex-direction:column}.library-grid{grid-template-columns:1fr}.library-card:last-child{grid-column:auto}.steps{grid-template-columns:1fr 1fr}.pipeline-head{align-items:flex-start;flex-direction:column}}@media(max-width:390px){h1{letter-spacing:-1.6px}.steps{grid-template-columns:1fr}}
-</style>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="Vatan18 Kubernetes Engineering Bootcamp — Kubernetes internals, GitOps engineering and CKS security practice.">
+  <title>Vatan18 — Kubernetes Engineering Bootcamp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootcamp.css') }}">
 </head>
-<body><main class="shell">
-<header class="topbar"><a class="brand" href="/"><span class="mark">V</span><span>VATAN18<small>LEARN · BUILD · SHIP</small></span></a><nav class="nav"><a class="active" href="/">Bootcamp &amp; Documents</a><a href="/tracker">Daily Tracker ↗</a></nav></header>
-<section class="hero"><div><div class="eyebrow"><i class="pulse-dot"></i> Practical engineering learning hub</div><h1><span class="gradient">Build deeper.<br>Secure smarter.<br>Ship confidently.</span></h1><p>Welcome to the Vatan18 Kubernetes Bootcamp — a focused library for Kubernetes internals, a real-world GitOps project, and CKS certification preparation. Choose a learning path and add your own documents to its folder.</p><div class="hero-actions"><a class="btn primary" href="#learning-paths">Explore the learning paths <span>↓</span></a><a class="btn" href="/tracker">Open Daily Tracker ↗</a></div></div><aside class="hero-visual"><div class="visual-head"><span class="visual-label">Vatan18 learning system</span><span class="live-pill">● Three focused paths</span></div><div class="orbit"><div class="orbit-ring"></div><div class="orbit-core">V18</div></div><div class="visual-foot"><span>KNOWLEDGE</span><span>HANDS-ON PRACTICE</span><span>ENGINEERING</span></div></aside></section>
-<section id="learning-paths"><div class="section-head"><div><div class="eyebrow">Your technical library</div><h2>Choose your learning path</h2></div><p>Three areas. One practical learning journey.</p></div><div class="library-grid">
-{% for category in categories %}
-<article class="library-card {% if category.slug == 'gitops-project' %}gitops{% elif category.slug == 'cks' %}cks{% endif %}"><div class="card-top"><div class="card-icon">{% if category.slug == 'kubernetes-internals' %}⌘{% elif category.slug == 'gitops-project' %}⇄{% else %}⬡{% endif %}</div><span class="card-number">0{{ loop.index }} / 03</span></div><h3 class="card-title">{% if category.slug == 'cks' %}Certified Kubernetes Security Specialist (CKS) — Vatan Practice{% else %}{{ category.title }}{% endif %}</h3><p class="card-desc">{% if category.slug == 'kubernetes-internals' %}Explore the components and control loops behind Kubernetes: API server, scheduler, controllers, kubelet, networking, storage and workload lifecycle.{% elif category.slug == 'gitops-project' %}Build and understand the end-to-end project: K3s, Argo CD, Cloudflare Tunnel, GitHub Actions, container images and GitOps delivery.{% else %}Prepare for the CKS exam with security-focused study material, practical labs, scenario-based questions and Vatan practice exercises.{% endif %}</p><div class="topic-tags">{% if category.slug == 'kubernetes-internals' %}<span>Control Plane</span><span>Node Components</span><span>Networking</span><span>Storage</span>{% elif category.slug == 'gitops-project' %}<span>K3s</span><span>Argo CD</span><span>Cloudflare</span><span>CI/CD</span>{% else %}<span>Cluster Setup</span><span>Hardening</span><span>Runtime Security</span><span>Practice Labs</span>{% endif %}</div><div class="card-bottom"><div class="count">{{ category.count }} document(s) in this library</div>{% if category.files %}{% for file in category.files %}<a class="file" href="{{ file.url }}"><span>↓ {{ file.name }}</span><span>{{ file.size }}</span></a>{% endfor %}{% else %}<div class="empty">Your learning materials will appear here when you add files to this folder.</div>{% endif %}<div class="folder-hint">Upload folder: <code>app/resources/{{ category.slug }}/</code></div></div></article>
-{% endfor %}
-</div><div class="upload-note"><span class="note-icon">📁</span><div><strong>Add or update your own documents</strong><p>Place PDF, DOCX, Markdown, TXT, PPTX, XLSX or ZIP files in the matching folder under <code>app/resources/</code>. Rebuild and deploy the application to publish the updated library.</p></div></div></section>
-<section class="pipeline"><div class="pipeline-head"><div><div class="eyebrow">The project learning path</div><h2>GitOps: from commit to cluster</h2><p>Explore how this bootcamp project moves from source control to a running K3s application.</p></div><span class="live-pill">Illustrative workflow</span></div><div class="steps"><div class="step"><b>⌘</b>GitHub<small>Source code</small></div><div class="step"><b>⚙</b>GitHub Actions<small>Build &amp; publish</small></div><div class="step"><b>▣</b>Docker Hub<small>Container image</small></div><div class="step"><b>↻</b>Argo CD<small>GitOps sync</small></div><div class="step"><b>☸</b>K3s + Tunnel<small>Application delivery</small></div></div></section>
-<footer><strong>VATAN18 · KUBERNETES ENGINEERING BOOTCAMP</strong><div class="copyright">© Vatan18. All rights reserved.</div></footer>
-</main></body></html>
+<body class="home-page">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header wrap">
+    <a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a>
+    <nav class="main-nav"><a class="active" href="/">Learning paths</a><a href="#architecture">How it connects</a><a href="#library">Documents</a><a href="/tracker">Daily tracker ↗</a></nav>
+    <a class="header-cta" href="#paths">Start learning <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="live-dot"></span> Learn · Build · Secure · Ship</div>
+        <p class="hero-kicker">A practical cloud-native learning space</p>
+        <h1>Understand the system.<br><span class="gradient-text">Build with confidence.</span></h1>
+        <p class="hero-description">Go beyond commands. Explore how Kubernetes works, build a real GitOps delivery pipeline, and practise securing workloads — with simple explanations, visual diagrams and hands-on labs.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#paths">Explore the bootcamp <span>→</span></a><a class="button button-quiet" href="#architecture">See the learning journey <span>↓</span></a></div>
+        <div class="hero-proof"><span><i>✓</i> Beginner-friendly language</span><span><i>✓</i> Practical kubectl labs</span><span><i>✓</i> Official documentation links</span></div>
+      </div>
+      <div class="hero-art reveal" aria-label="Animated cloud native learning illustration">
+        <div class="art-topline"><span>THE CLOUD-NATIVE LOOP</span><span class="art-status"><i></i> LEARN BY DOING</span></div>
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="orbit-node node-k8s">☸<small>KUBERNETES</small></div>
+        <div class="orbit-node node-git">⌘<small>GITOPS</small></div>
+        <div class="orbit-node node-shield">⬡<small>SECURITY</small></div>
+        <div class="orbit-center"><span>V18</span><small>ENGINEERING<br>BOOTCAMP</small></div>
+        <div class="art-caption"><span>01 / UNDERSTAND</span><span>02 / IMPLEMENT</span><span>03 / OPERATE</span></div>
+      </div>
+    </section>
+
+    <section class="stats-row wrap reveal">
+      <div><strong>03</strong><span>learning paths</span></div><div><strong>43</strong><span>guided modules</span></div><div><strong>100%</strong><span>hands-on mindset</span></div><div><strong>∞</strong><span>room to experiment</span></div>
+    </section>
+
+    <section class="section wrap" id="paths">
+      <div class="section-heading reveal"><div><div class="eyebrow">Choose your path</div><h2>Three tracks. One engineering mindset.</h2></div><p>Learn the concepts, follow the architecture, then practise with real commands.</p></div>
+      <div class="path-grid">
+        {% for slug, path in paths.items() %}
+        <article class="path-card path-{{ path.accent }} reveal">
+          <div class="path-card-top"><span class="path-number">{{ path.number }} / 03</span><span class="path-icon">{{ path.icon }}</span></div>
+          <div class="path-meta"><span>{{ path.level }}</span><span>·</span><span>{{ path.duration }}</span></div>
+          <h3>{{ path.title }}</h3><p>{{ path.description }}</p>
+          <div class="path-tags">
+            {% if slug == 'kubernetes-internals' %}<span>Architecture</span><span>Workloads</span><span>Networking</span><span>Storage</span>
+            {% elif slug == 'gitops-project' %}<span>K3s</span><span>GitHub Actions</span><span>Argo CD</span><span>Cloudflare</span>
+            {% else %}<span>RBAC</span><span>Hardening</span><span>Supply chain</span><span>Runtime security</span>{% endif %}
+          </div>
+          <div class="path-card-bottom"><span>{{ path.modules|length }} guided modules</span><a href="{{ url_for('learning_path', slug=slug) }}">Explore path <b>↗</b></a></div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section wrap" id="architecture">
+      <div class="section-heading reveal"><div><div class="eyebrow">See the bigger picture</div><h2>From a request to a running application</h2></div><p>The concepts connect. Follow one application through the platform.</p></div>
+      <div class="architecture-panel reveal">
+        <div class="architecture-intro"><span class="mini-label">THE FULL JOURNEY</span><h3>One application. Many cooperating components.</h3><p>A developer commits code. Automation builds an image. Kubernetes runs the desired workload. Security controls protect it. Observability helps you understand it.</p><a href="{{ url_for('learning_path', slug='kubernetes-internals') }}">Explore Kubernetes internals →</a></div>
+        <div class="journey-diagram" aria-label="Application journey diagram">
+          <div class="journey-line"></div>
+          <div class="journey-step"><span class="journey-symbol">⌘</span><b>Source</b><small>Git repository</small></div>
+          <div class="journey-step"><span class="journey-symbol">⚙</span><b>Build</b><small>CI pipeline</small></div>
+          <div class="journey-step"><span class="journey-symbol">☸</span><b>Orchestrate</b><small>Kubernetes</small></div>
+          <div class="journey-step"><span class="journey-symbol">⬡</span><b>Protect</b><small>Security controls</small></div>
+          <div class="journey-step"><span class="journey-symbol">◉</span><b>Observe</b><small>Logs · metrics</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="library">
+      <div class="section-heading reveal"><div><div class="eyebrow">Your reference shelf</div><h2>Guides and project documents</h2></div><p>Download the complete field guides included with this repository.</p></div>
+      <div class="document-grid">
+        {% for category in categories %}
+        <article class="document-card reveal">
+          <div class="document-icon">{% if category.slug == 'kubernetes-internals' %}☸{% elif category.slug == 'gitops-project' %}⇄{% else %}⬡{% endif %}</div>
+          <div class="document-content"><span class="mini-label">{{ category.count }} DOCUMENT(S)</span><h3>{{ category.title }}</h3>
+            {% if category.files %}
+              {% for file in category.files %}<a class="document-link" href="{{ file.url }}"><span>↓ {{ file.name }}</span><small>{{ file.size }}</small></a>{% endfor %}
+            {% else %}<p class="muted">Materials will appear here when added to this path.</p>{% endif %}
+            <small class="folder-note">Folder: app/resources/{{ category.slug }}/</small>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="closing-cta wrap reveal"><div><span class="eyebrow">Your next step</span><h2>Learn one concept. Run one lab. Build real confidence.</h2><p>Start with the fundamentals, then follow the project and security tracks at your own pace.</p></div><a class="button button-primary" href="{{ url_for('learning_path', slug='kubernetes-internals') }}">Start with Kubernetes →</a></section>
+  </main>
+  <footer class="site-footer wrap"><a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a><p>Built for practical learning · © Vatan18</p><a href="/tracker">Open daily tracker ↗</a></footer>
+  <script src="{{ url_for('static', filename='js/bootcamp.js') }}" defer></script>
+</body></html>

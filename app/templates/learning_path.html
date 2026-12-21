@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="{{ path.description }}">
+  <title>{{ path.title }} · Vatan18 Bootcamp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootcamp.css') }}">
+</head>
+<body class="learning-page accent-{{ path.accent }}">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header wrap">
+    <a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a>
+    <nav class="main-nav"><a href="/">All paths</a><a href="#visual">Visual guide</a><a href="#modules">Modules</a><a href="#references">References</a><a href="/tracker">Daily tracker ↗</a></nav>
+    <a class="header-cta" href="#modules">Start module <span>↓</span></a>
+  </header>
+
+  <main class="wrap learning-main">
+    <div class="breadcrumbs"><a href="/">Bootcamp</a><span>/</span><span>{{ path.short_title }}</span></div>
+    <section class="learning-hero reveal">
+      <div class="learning-hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span>{{ path.eyebrow }}</div>
+        <div class="path-meta"><span>PATH {{ path.number }}</span><span>·</span><span>{{ path.level }}</span><span>·</span><span>{{ path.duration }}</span></div>
+        <h1>{{ path.title }}<br><span class="gradient-text">{{ path.short_title if slug != 'kubernetes-internals' else 'From cluster to container.' }}</span></h1>
+        <p>{{ path.subtitle }}</p>
+        <div class="hero-actions"><a class="button button-primary" href="#modules">Explore the modules <span>→</span></a>{% if category and category.files %}<a class="button button-quiet" href="{{ category.files[0].url }}">Download complete guide ↓</a>{% endif %}</div>
+      </div>
+      <aside class="learning-hero-aside">
+        <div class="mini-label">WHAT YOU WILL BUILD</div>
+        {% if slug == 'kubernetes-internals' %}
+          <div class="stack-visual"><div class="stack-layer layer-top">Application Pods</div><div class="stack-layer">Workload controllers</div><div class="stack-layer">Kubernetes API + control loops</div><div class="stack-layer layer-bottom">Nodes · Runtime · Network · Storage</div></div>
+        {% elif slug == 'gitops-project' %}
+          <div class="stack-visual"><div class="stack-layer layer-top">Public hostname</div><div class="stack-layer">Cloudflare Tunnel + Traefik</div><div class="stack-layer">K3s + Argo CD</div><div class="stack-layer layer-bottom">GitHub Actions + Docker Hub</div></div>
+        {% else %}
+          <div class="stack-visual"><div class="stack-layer layer-top">Detect & respond</div><div class="stack-layer">Workload isolation</div><div class="stack-layer">Least privilege</div><div class="stack-layer layer-bottom">Trusted cluster baseline</div></div>
+        {% endif %}
+        <div class="aside-note"><span class="aside-note-icon">✦</span><span>Simple explanations, real commands and a lab in every module.</span></div>
+      </aside>
+    </section>
+
+    <section class="visual-section" id="visual">
+      <div class="section-heading"><div><div class="eyebrow">Visual walkthrough</div><h2>{% if slug == 'kubernetes-internals' %}What happens when a Pod starts?{% elif slug == 'gitops-project' %}From Git tag to live application{% else %}Build security in layers{% endif %}</h2></div><p>Use the controls to step through the flow.</p></div>
+      {% if slug == 'kubernetes-internals' %}
+      <div class="interactive-diagram" data-diagram="pod">
+        <div class="diagram-canvas pod-canvas">
+          <div class="diagram-node api-node" data-node="0"><span>01</span><b>API Server</b><small>Accepts the Pod request</small></div>
+          <div class="diagram-arrow arrow-a">→</div>
+          <div class="diagram-node scheduler-node" data-node="1"><span>02</span><b>Scheduler</b><small>Selects a node</small></div>
+          <div class="diagram-arrow arrow-b">→</div>
+          <div class="diagram-node kubelet-node" data-node="2"><span>03</span><b>Kubelet</b><small>Sees assigned Pod</small></div>
+          <div class="diagram-node runtime-node" data-node="3"><span>04</span><b>CRI / Runtime</b><small>Creates sandbox & containers</small></div>
+          <div class="diagram-node network-node" data-node="4"><span>05</span><b>CNI</b><small>Connects Pod network</small></div>
+          <div class="diagram-node storage-node" data-node="5"><span>06</span><b>CSI / Volume</b><small>Prepares requested storage</small></div>
+          <div class="diagram-node ready-node" data-node="6"><span>07</span><b>Pod Ready</b><small>Can receive traffic</small></div>
+          <div class="diagram-pod"><span class="pod-cube">☸</span><b>Worker node</b><small>kubelet · runtime · plugins</small></div>
+        </div>
+        <div class="diagram-controls"><div class="diagram-caption"><span class="mini-label" id="diagram-step-label">STEP 01 / 07</span><h3 id="diagram-step-title">The API server receives the request</h3><p id="diagram-step-copy">You submit a Pod manifest. The API server validates the request and stores the object as desired state.</p></div><div class="diagram-buttons"><button type="button" class="button button-quiet" data-diagram-prev disabled>← Back</button><button type="button" class="button button-primary" data-diagram-next>Next step →</button></div></div>
+      </div>
+      {% elif slug == 'gitops-project' %}
+      <div class="interactive-diagram" data-diagram="gitops">
+        <div class="pipeline-visual">
+          {% for label, sub, icon in [('Git tag','Release source','⌘'),('GitHub Actions','Build & push','⚙'),('Docker Hub','Versioned image','▣'),('Argo CD','Sync desired state','↻'),('K3s + Traefik','Serve the app','☸'),('Cloudflare','Public hostname','◉')] %}
+          <div class="pipeline-node" data-node="{{ loop.index0 }}"><span>{{ icon }}</span><b>{{ label }}</b><small>{{ sub }}</small></div>{% if not loop.last %}<div class="pipeline-arrow">→</div>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="diagram-controls"><div class="diagram-caption"><span class="mini-label" id="diagram-step-label">STEP 01 / 06</span><h3 id="diagram-step-title">Create a release tag</h3><p id="diagram-step-copy">A version tag starts the workflow. The tag is converted into the container image version.</p></div><div class="diagram-buttons"><button type="button" class="button button-quiet" data-diagram-prev disabled>← Back</button><button type="button" class="button button-primary" data-diagram-next>Next step →</button></div></div>
+      </div>
+      {% else %}
+      <div class="interactive-diagram" data-diagram="security">
+        <div class="security-visual">
+          <div class="security-ring ring-one"><span>IDENTITY</span></div><div class="security-ring ring-two"><span>POLICY</span></div><div class="security-ring ring-three"><span>WORKLOAD</span></div><div class="security-core">⬡<small>DEFENCE<br>IN DEPTH</small></div>
+          <div class="security-label label-a">Least privilege</div><div class="security-label label-b">Admission controls</div><div class="security-label label-c">Runtime signals</div>
+        </div>
+        <div class="diagram-controls"><div class="diagram-caption"><span class="mini-label" id="diagram-step-label">LAYER 01 / 05</span><h3 id="diagram-step-title">Start with trusted identity</h3><p id="diagram-step-copy">Know who is making a request. Use RBAC and ServiceAccounts to grant only the permissions required.</p></div><div class="diagram-buttons"><button type="button" class="button button-quiet" data-diagram-prev disabled>← Back</button><button type="button" class="button button-primary" data-diagram-next>Next layer →</button></div></div>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="modules-section" id="modules">
+      <div class="section-heading"><div><div class="eyebrow">The learning curriculum</div><h2>{{ path.modules|length }} modules to build real understanding</h2></div><p>Open a module for its key ideas, practical lab and commands.</p></div>
+      <div class="module-toolbar"><label class="module-search"><span>⌕</span><input type="search" id="module-search" placeholder="Search modules, concepts or commands…" autocomplete="off"></label><span class="module-count" id="module-count">{{ path.modules|length }} modules</span></div>
+      <div class="module-layout">
+        <aside class="module-index"><span class="mini-label">IN THIS PATH</span>{% for module in path.modules %}<a href="#module-{{ loop.index }}" data-index-link="{{ loop.index0 }}"><span>{{ "%02d"|format(loop.index) }}</span>{{ module.title }}</a>{% endfor %}</aside>
+        <div class="module-list" id="module-list">
+          {% for module in path.modules %}
+          <details class="module-card" id="module-{{ loop.index }}" data-module>
+            <summary><span class="module-number">{{ "%02d"|format(loop.index) }}</span><span class="module-heading"><small>{{ module.tag }}</small><b>{{ module.title }}</b><em>{{ module.summary }}</em></span><span class="module-toggle">+</span></summary>
+            <div class="module-body">
+              <div class="module-points"><h4>Understand these ideas</h4><ul>{% for point in module.points %}<li>{{ point }}</li>{% endfor %}</ul></div>
+              <div class="lab-card"><span class="lab-icon">⌘</span><div><small>HANDS-ON LAB</small><p>{{ module.lab }}</p></div></div>
+              <div class="command-card"><div class="command-head"><span>TRY THESE COMMANDS</span><button type="button" class="copy-command">Copy</button></div><pre><code>{{ module.command }}</code></pre></div>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% if category and category.files %}
+    <section class="resource-strip">
+      <div><span class="eyebrow">Complete field guide</span><h2>Continue with the downloadable document</h2><p>The guide included in this repository provides additional diagrams, reference tables and deeper walkthroughs.</p></div>
+      <div class="resource-links">{% for file in category.files %}<a href="{{ file.url }}">↓ {{ file.name }} <small>{{ file.size }}</small></a>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="references-section" id="references">
+      <div class="section-heading"><div><div class="eyebrow">Read from the source</div><h2>Official documentation and references</h2></div><p>Use these links to verify details and explore advanced topics.</p></div>
+      <div class="reference-grid">{% for label, url in path.sources %}<a class="reference-link" href="{{ url }}" target="_blank" rel="noopener noreferrer"><span>↗</span><b>{{ label }}</b><small>{{ url.split('/')[2] }}</small></a>{% endfor %}</div>
+      <p class="source-note">Learning notes use plain language and practical examples. When behavior depends on the Kubernetes version, distribution, CNI, CSI driver or cloud provider, check the linked documentation and the compatibility notes for your environment.</p>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a><p>Learn with intention. Build with confidence.</p><a href="/">← All learning paths</a></footer>
+  <script src="{{ url_for('static', filename='js/bootcamp.js') }}" defer></script>
+</body></html>

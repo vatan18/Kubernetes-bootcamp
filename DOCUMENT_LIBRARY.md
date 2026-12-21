@@ -1,22 +1,19 @@
-# Vatan18 Bootcamp Document Library
+# Vatan18 Document Library
 
-Add your learning materials to the matching folder below. Supported formats: PDF, DOC, DOCX, Markdown, TXT, PPT, PPTX, XLSX and ZIP.
+The web application discovers supported documents from these folders and displays download links on the learning hub and corresponding learning path.
 
-## Document folders
+| Learning path | Folder |
+|---|---|
+| Kubernetes Internals | `app/resources/kubernetes-internals/` |
+| GitOps Engineering Project | `app/resources/gitops-project/` |
+| CKS Security Practice | `app/resources/cks/` |
 
-1. `app/resources/kubernetes-internals/` — Kubernetes Internals Deep Dive
-2. `app/resources/gitops-project/` — GitOps Project: K3s + Argo CD + Cloudflare Tunnel + GitHub Actions
-3. `app/resources/cks/` — Certified Kubernetes Security Specialist (CKS)
+Supported formats: PDF, DOC, DOCX, Markdown, TXT, PPT, PPTX, XLSX and ZIP.
 
-## How to publish a document
+## Current field guides
 
-1. Copy your document into the relevant folder.
-2. Commit and push the change to `main`.
-3. Create a version tag (for example `v1.0.2`) to run the existing image build workflow.
-4. GitHub Actions builds and pushes the updated application image. Argo CD syncs the updated manifests from Git.
+- `Kubernetes Internals Deep Dive.docx`
+- `Vatan18_GitOps_K3s_ArgoCD_Project_Complete_Guide.docx`
+- `Vatan18_CKS_Complete_Exam_Preparation_Guide.docx`
 
-The Bootcamp home page (`/`) automatically lists supported documents found in these folders. The Daily Tracker remains available at `/tracker`.
-
-Do not place passwords, Kubernetes Secrets, private keys or other credentials in these folders.
-
-© Vatan18. All rights reserved.
+Add or replace files in the matching folder, rebuild the application image and deploy the new image. Keep secrets, private keys and credentials out of this library.
