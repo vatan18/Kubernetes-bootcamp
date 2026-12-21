@@ -13,8 +13,8 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header wrap">
     <a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a>
-    <nav class="main-nav"><a href="/">All paths</a><a href="#visual">Visual guide</a><a href="#modules">Modules</a><a href="#references">References</a><a href="/tracker">Daily tracker ↗</a></nav>
-    <a class="header-cta" href="#modules">Start module <span>↓</span></a>
+    <nav class="main-nav"><a href="/">All paths</a><a href="#visual">Visual guide</a><a href="#references">Official docs</a><a href="#modules">Modules</a><a href="/tracker">Daily tracker ↗</a></nav>
+    <a class="header-cta" href="#references">Official docs <span>↗</span></a>
   </header>
 
   <main class="wrap learning-main">
@@ -44,20 +44,20 @@
       <div class="section-heading"><div><div class="eyebrow">Visual walkthrough</div><h2>{% if slug == 'kubernetes-internals' %}What happens when a Pod starts?{% elif slug == 'gitops-project' %}From Git tag to live application{% else %}Build security in layers{% endif %}</h2></div><p>Use the controls to step through the flow.</p></div>
       {% if slug == 'kubernetes-internals' %}
       <div class="interactive-diagram" data-diagram="pod">
-        <div class="diagram-canvas pod-canvas">
-          <div class="diagram-node api-node" data-node="0"><span>01</span><b>API Server</b><small>Accepts the Pod request</small></div>
-          <div class="diagram-arrow arrow-a">→</div>
-          <div class="diagram-node scheduler-node" data-node="1"><span>02</span><b>Scheduler</b><small>Selects a node</small></div>
-          <div class="diagram-arrow arrow-b">→</div>
-          <div class="diagram-node kubelet-node" data-node="2"><span>03</span><b>Kubelet</b><small>Sees assigned Pod</small></div>
-          <div class="diagram-node runtime-node" data-node="3"><span>04</span><b>CRI / Runtime</b><small>Creates sandbox & containers</small></div>
-          <div class="diagram-node network-node" data-node="4"><span>05</span><b>CNI</b><small>Connects Pod network</small></div>
-          <div class="diagram-node storage-node" data-node="5"><span>06</span><b>CSI / Volume</b><small>Prepares requested storage</small></div>
-          <div class="diagram-node ready-node" data-node="6"><span>07</span><b>Pod Ready</b><small>Can receive traffic</small></div>
-          <div class="diagram-pod"><span class="pod-cube">☸</span><b>Worker node</b><small>kubelet · runtime · plugins</small></div>
+        <div class="diagram-canvas pod-canvas pod-flow-grid">
+          <div class="diagram-node api-node" data-node="0"><span>01 · CONTROL PLANE</span><b>API Server</b><small>Authenticates, validates and stores the Pod object</small></div>
+          <div class="diagram-node scheduler-node" data-node="1"><span>02 · CONTROL PLANE</span><b>Scheduler</b><small>Selects a suitable node and binds the Pod</small></div>
+          <div class="diagram-node kubelet-node" data-node="2"><span>03 · WORKER NODE</span><b>Kubelet</b><small>Watches the assigned Pod and coordinates setup</small></div>
+          <div class="diagram-node runtime-node" data-node="3"><span>04 · CRI</span><b>Runtime sandbox</b><small>Containerd / CRI-O creates the Pod sandbox</small></div>
+          <div class="diagram-node network-node" data-node="4"><span>05 · NETWORK</span><b>CNI plugin</b><small>Configures Pod interface, IP and routes</small></div>
+          <div class="diagram-node storage-node" data-node="5"><span>06 · STORAGE</span><b>CSI / Volumes</b><small>Mounts requested storage, when the Pod needs it</small></div>
+          <div class="diagram-node image-node" data-node="6"><span>07 · CONTAINERS</span><b>Pull & start</b><small>Images, init containers and app containers start</small></div>
+          <div class="diagram-node ready-node" data-node="7"><span>08 · HEALTH</span><b>Pod Ready</b><small>Readiness checks pass; Service can send traffic</small></div>
+          <div class="diagram-pod"><span class="pod-cube">☸</span><b>Worker node</b><small>kubelet · CRI runtime · CNI · CSI</small></div>
         </div>
-        <div class="diagram-controls"><div class="diagram-caption"><span class="mini-label" id="diagram-step-label">STEP 01 / 07</span><h3 id="diagram-step-title">The API server receives the request</h3><p id="diagram-step-copy">You submit a Pod manifest. The API server validates the request and stores the object as desired state.</p></div><div class="diagram-buttons"><button type="button" class="button button-quiet" data-diagram-prev disabled>← Back</button><button type="button" class="button button-primary" data-diagram-next>Next step →</button></div></div>
+        <div class="diagram-controls"><div class="diagram-caption"><span class="mini-label" id="diagram-step-label">STEP 01 / 08</span><h3 id="diagram-step-title">The API server receives the request</h3><p id="diagram-step-copy">You submit a Pod manifest. The API server authenticates and authorizes the request, runs admission checks, validates the object and persists it in the cluster datastore.</p></div><div class="diagram-buttons"><button type="button" class="button button-quiet" data-diagram-prev disabled>← Back</button><button type="button" class="button button-primary" data-diagram-next>Next step →</button></div></div>
       </div>
+      <p class="diagram-footnote"><strong>Important:</strong> This is a learning view, not a universal fixed timeline. The runtime invokes CNI as part of sandbox networking; requested storage is prepared through the storage path and may be coordinated independently. Image pulls and container startup happen after the Pod sandbox is ready for containers.</p>
       {% elif slug == 'gitops-project' %}
       <div class="interactive-diagram" data-diagram="gitops">
         <div class="pipeline-visual">
@@ -78,24 +78,10 @@
       {% endif %}
     </section>
 
-    <section class="modules-section" id="modules">
-      <div class="section-heading"><div><div class="eyebrow">The learning curriculum</div><h2>{{ path.modules|length }} modules to build real understanding</h2></div><p>Open a module for its key ideas, practical lab and commands.</p></div>
-      <div class="module-toolbar"><label class="module-search"><span>⌕</span><input type="search" id="module-search" placeholder="Search modules, concepts or commands…" autocomplete="off"></label><span class="module-count" id="module-count">{{ path.modules|length }} modules</span></div>
-      <div class="module-layout">
-        <aside class="module-index"><span class="mini-label">IN THIS PATH</span>{% for module in path.modules %}<a href="#module-{{ loop.index }}" data-index-link="{{ loop.index0 }}"><span>{{ "%02d"|format(loop.index) }}</span>{{ module.title }}</a>{% endfor %}</aside>
-        <div class="module-list" id="module-list">
-          {% for module in path.modules %}
-          <details class="module-card" id="module-{{ loop.index }}" data-module>
-            <summary><span class="module-number">{{ "%02d"|format(loop.index) }}</span><span class="module-heading"><small>{{ module.tag }}</small><b>{{ module.title }}</b><em>{{ module.summary }}</em></span><span class="module-toggle">+</span></summary>
-            <div class="module-body">
-              <div class="module-points"><h4>Understand these ideas</h4><ul>{% for point in module.points %}<li>{{ point }}</li>{% endfor %}</ul></div>
-              <div class="lab-card"><span class="lab-icon">⌘</span><div><small>HANDS-ON LAB</small><p>{{ module.lab }}</p></div></div>
-              <div class="command-card"><div class="command-head"><span>TRY THESE COMMANDS</span><button type="button" class="copy-command">Copy</button></div><pre><code>{{ module.command }}</code></pre></div>
-            </div>
-          </details>
-          {% endfor %}
-        </div>
-      </div>
+    <section class="references-section" id="references">
+      <div class="section-heading"><div><div class="eyebrow">Read from the source</div><h2>Official documentation and references</h2></div><p>Use these links to verify details and explore advanced topics.</p></div>
+      <div class="reference-grid">{% for label, url in path.sources %}<a class="reference-link" href="{{ url }}" target="_blank" rel="noopener noreferrer"><span>↗</span><b>{{ label }}</b><small>{{ url.split('/')[2] }}</small></a>{% endfor %}</div>
+      <p class="source-note">Learning notes use plain language and practical examples. When behavior depends on the Kubernetes version, distribution, CNI, CSI driver or cloud provider, check the linked documentation and the compatibility notes for your environment.</p>
     </section>
 
     {% if category and category.files %}
@@ -105,11 +91,35 @@
     </section>
     {% endif %}
 
-    <section class="references-section" id="references">
-      <div class="section-heading"><div><div class="eyebrow">Read from the source</div><h2>Official documentation and references</h2></div><p>Use these links to verify details and explore advanced topics.</p></div>
-      <div class="reference-grid">{% for label, url in path.sources %}<a class="reference-link" href="{{ url }}" target="_blank" rel="noopener noreferrer"><span>↗</span><b>{{ label }}</b><small>{{ url.split('/')[2] }}</small></a>{% endfor %}</div>
-      <p class="source-note">Learning notes use plain language and practical examples. When behavior depends on the Kubernetes version, distribution, CNI, CSI driver or cloud provider, check the linked documentation and the compatibility notes for your environment.</p>
+    <section class="modules-section" id="modules">
+      <div class="section-heading"><div><div class="eyebrow">The learning curriculum</div><h2>{{ path.modules|length }} modules to build real understanding</h2></div><p>Compact module list. Open any topic for the complete lesson, example, lab and references.</p></div>
+      <div class="module-toolbar"><label class="module-search"><span>⌕</span><input type="search" id="module-search" placeholder="Search modules, concepts or commands…" autocomplete="off"></label><span class="module-count" id="module-count">{{ path.modules|length }} modules</span></div>
+      <div class="module-layout">
+        <aside class="module-index"><span class="mini-label">IN THIS PATH · {{ path.modules|length }} TOPICS</span>{% for module in path.modules %}<a href="#module-{{ loop.index }}" data-index-link="{{ loop.index0 }}"><span>{{ "%02d"|format(loop.index) }}</span>{{ module.title }}</a>{% endfor %}</aside>
+        <div class="module-list" id="module-list">
+          {% for module in path.modules %}
+          <details class="module-card" id="module-{{ loop.index }}" data-module>
+            <summary><span class="module-number">{{ "%02d"|format(loop.index) }}</span><span class="module-heading"><small>{{ module.tag }}</small><b>{{ module.title }}</b><em>{{ module.summary }}</em></span><span class="module-toggle">+</span></summary>
+            <div class="module-body">
+              {% if module.why %}<section class="lesson-intro"><span class="lesson-kicker">WHY THIS MATTERS</span><p>{{ module.why }}</p></section>{% endif %}
+              {% if module.deep_dive %}<section class="lesson-section"><h4>Understand the concept</h4><ol class="deep-dive-list">{% for item in module.deep_dive %}<li>{{ item }}</li>{% endfor %}</ol></section>{% endif %}
+              {% if module.flow %}<section class="lesson-section"><h4>How it works · step by step</h4><div class="mini-flow">{% for item in module.flow %}<div class="mini-flow-step"><span>{{ "%02d"|format(loop.index) }}</span><p>{{ item }}</p></div>{% endfor %}</div></section>{% endif %}
+              <div class="module-points"><h4>Key ideas to remember</h4><ul>{% for point in module.points %}<li>{{ point }}</li>{% endfor %}</ul></div>
+              {% if module.example %}<div class="command-card example-card"><div class="command-head"><span>EXAMPLE · MANIFEST / COMMANDS</span><button type="button" class="copy-command">Copy</button></div><pre><code>{{ module.example }}</code></pre></div>{% endif %}
+              <div class="lab-card"><span class="lab-icon">⌘</span><div><small>HANDS-ON LAB</small><p>{{ module.lab }}</p></div></div>
+              <div class="command-card"><div class="command-head"><span>TRY THESE COMMANDS</span><button type="button" class="copy-command">Copy</button></div><pre><code>{{ module.command }}</code></pre></div>
+              {% if module.troubleshooting %}<section class="lesson-section troubleshooting"><h4>Common problems · where to look</h4><ul>{% for item in module.troubleshooting %}<li>{{ item }}</li>{% endfor %}</ul></section>{% endif %}
+              {% if module.check %}<aside class="knowledge-check"><span class="lesson-kicker">CHECK YOUR UNDERSTANDING</span><p>{{ module.check }}</p></aside>{% endif %}
+              {% if module.references %}<section class="module-reading"><h4>Official reading for this topic</h4><div class="module-reading-links">{% for label, url in module.references %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} <span>↗</span></a>{% endfor %}</div></section>{% endif %}
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
     </section>
+
+
+
   </main>
   <footer class="site-footer wrap"><a class="brand" href="/"><span class="brand-mark">V18</span><span><b>VATAN18</b><small>ENGINEERING BOOTCAMP</small></span></a><p>Learn with intention. Build with confidence.</p><a href="/">← All learning paths</a></footer>
   <script src="{{ url_for('static', filename='js/bootcamp.js') }}" defer></script>

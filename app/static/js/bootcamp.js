@@ -29,13 +29,14 @@
     const copy = diagram.querySelector('#diagram-step-copy');
     const steps = {
       pod: [
-        ['The API server receives the request', 'You submit a Pod manifest. The API server validates the request and stores the object as desired state.'],
-        ['The scheduler chooses a node', 'The scheduler checks available resources and placement rules, then binds the Pod to a suitable node.'],
-        ['The kubelet takes over', 'The kubelet on that node notices the assigned Pod and starts making the Pod specification real.'],
-        ['The runtime prepares the sandbox', 'Through CRI, kubelet asks the container runtime to create the Pod sandbox and prepare the containers.'],
-        ['The CNI connects the Pod', 'The network plugin configures the Pod network, routes and IP address. The exact implementation depends on the cluster.'],
-        ['Storage is made available', 'If the Pod requests a volume, Kubernetes and the storage driver prepare and mount it for the containers.'],
-        ['The Pod becomes ready', 'Containers start and readiness checks pass. A Service can now send traffic to the ready Pod.']
+        ['The API server receives the request', 'kubectl sends the Pod manifest to kube-apiserver. Authentication, authorization, admission and schema validation are applied. If accepted, the Pod object is persisted in the cluster datastore (commonly etcd).'],
+        ['The scheduler selects a node', 'The scheduler watches for Pods without an assigned node. It filters and scores feasible nodes using resource requests, selectors, affinity, taints/tolerations and topology rules, then binds the Pod to a node.'],
+        ['The kubelet takes responsibility', 'The kubelet on the selected node notices the assigned Pod and reconciles the Pod specification. It checks node-level prerequisites and coordinates storage and runtime operations.'],
+        ['CRI creates the Pod sandbox', 'Kubelet talks to a CRI-compatible runtime such as containerd or CRI-O. The runtime creates the Pod sandbox, which provides the shared isolation context for the Pod.'],
+        ['CNI configures Pod networking', 'As part of sandbox networking, the runtime invokes the configured CNI plugin. The plugin configures the Pod interface, IP address and routes. The exact datapath depends on the CNI implementation.'],
+        ['CSI prepares requested storage', 'If the Pod references volumes, Kubernetes storage components and the relevant driver make them available. CSI drivers may provision, attach, stage and mount storage; Pods without persistent volumes may not need CSI at all.'],
+        ['Images and containers start', 'After the sandbox, network and required volumes are ready, the runtime pulls required images and starts init containers followed by application containers. Container state and startup behavior are reported to kubelet.'],
+        ['Readiness makes the Pod available', 'Startup and readiness checks determine when the application is ready. Once the Pod Ready condition is true, matching Services can include it as a ready endpoint. Running alone does not mean Ready.']
       ],
       gitops: [
         ['Create a release tag', 'A version tag starts the workflow. The tag is converted into the container image version.'],
