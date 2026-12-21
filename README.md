@@ -16,10 +16,6 @@ Each module includes a plain-language explanation, key ideas, a practical lab an
 
 ## Website features
 
-- Responsive Vatan18 learning hub with animated visual elements.
-- Dedicated learning page for each of the three tracks.
-- Interactive Pod-startup, GitOps-release and security-layer diagrams.
-- Searchable module lists and copyable command examples.
 - Official documentation links alongside the learning material.
 - Downloadable DOCX guides discovered from `app/resources/`.
 - Existing Daily Tracker at `/tracker`.
